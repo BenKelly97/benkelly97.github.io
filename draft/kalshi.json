@@ -1,9 +1,9 @@
 {
  "event": "KXPRESNOMD-28",
  "url": "https://kalshi.com/markets/kxpresnomd",
- "updated": "2026-11-28T02:56:44Z",
+ "updated": "2026-11-29T01:13:22Z",
  "prices": {
-  "Jon Ossoff": 0.235,
+  "Jon Ossoff": 0.225,
   "Alexandria Ocasio-Cortez": 0.165,
   "Gavin Newsom": 0.115,
   "Pete Buttigieg": 0.0555,
@@ -22,9 +22,9 @@
   "Michelle Obama": 0.0085,
   "Chris Van Hollen": 0.0075,
   "Cory Booker": 0.0065,
-  "Elissa Slotkin": 0.0065,
   "Mark Cuban": 0.0065,
   "Ruben Gallego": 0.0065,
+  "Elissa Slotkin": 0.0055,
   "Bernie Sanders": 0.0045,
   "Chris Murphy": 0.0045,
   "Stephen A. Smith": 0.0045,
