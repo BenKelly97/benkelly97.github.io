@@ -1,7 +1,7 @@
 {
  "event": "KXPRESNOMD-28",
  "url": "https://kalshi.com/markets/kxpresnomd",
- "updated": "2026-12-05T00:10:19Z",
+ "updated": "2026-12-05T08:24:44Z",
  "prices": {
   "Jon Ossoff": 0.215,
   "Alexandria Ocasio-Cortez": 0.175,
@@ -34,6 +34,7 @@
   "Barack Obama": 0.0025,
   "Hakeem Jeffries": 0.0025,
   "Dwayne Johnson": 0.002,
+  "Elizabeth Warren": 0.002,
   "Andrew Yang": 0.0015,
   "Annie Andrews": 0.0015,
   "Jamie Dimon": 0.0015,
@@ -53,7 +54,6 @@
   "David Jolly": 0.001,
   "Dean Phillips": 0.001,
   "Don Lemon": 0.001,
-  "Elizabeth Warren": 0.001,
   "Gina Raimondo": 0.001,
   "Graham Platner": 0.001,
   "Hillary Clinton": 0.001,
