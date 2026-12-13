@@ -171,6 +171,64 @@ def clean_html(raw, medium_url):
     return body, c.images
 
 
+SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+SUP_DIGITS = str.maketrans(SUPERSCRIPT, "0123456789")
+SUP_RUN = re.compile(f"[{SUPERSCRIPT}]+")
+NOTE_START = re.compile(f"<p>((?:\\s|​| )*)([{SUPERSCRIPT}]+)((?:\\s|​| )*)")
+
+
+def add_footnotes(body):
+    """Link Medium-style footnotes. Returns (body, number of linked markers).
+
+    A note is a paragraph that starts with a superscript number (¹, ², ¹⁰ ...). A marker
+    is the same superscript number anywhere else in the text, outside a link. Each marker
+    becomes a link to its note (#fn-N); the page script shows the note in a box when the
+    marker is clicked, and the link still jumps to the note without the script. A
+    superscript with no matching note is left as it is.
+    """
+    notes = {}
+    for m in NOTE_START.finditer(body):
+        n = m.group(2).translate(SUP_DIGITS)
+        notes.setdefault(n, m)
+    if not notes:
+        return body, 0
+    note_starts = {m.start(): n for n, m in notes.items()}
+    out, pos, depth, linked, seen = [], 0, 0, 0, set()
+    for tag in re.finditer(r"<[^>]+>", body + "<end>"):
+        text = body[pos:tag.start()]
+        if depth == 0:
+            def marker(m):
+                nonlocal linked
+                n = m.group(0).translate(SUP_DIGITS)
+                if n not in notes:
+                    return m.group(0)
+                linked += 1
+                ref = "" if n in seen else f' id="fnref-{n}"'
+                seen.add(n)
+                return (f'<sup class="fn-ref"><a href="#fn-{n}"{ref} data-fn="{n}" '
+                        f'aria-label="Note {n}">{n}</a></sup>')
+            text = SUP_RUN.sub(marker, text)
+        out.append(text)
+        t = tag.group(0)
+        if tag.start() in note_starts:
+            n = note_starts[tag.start()]
+            m = notes[n]
+            out.append(f'<p class="fn-note" id="fn-{n}"><span class="fn-num">{n}</span> ')
+            pos = m.end()
+            continue
+        if t == "<end>":
+            break
+        if re.match(r"<a[\s>]", t):
+            depth += 1
+        elif t == "</a>":
+            depth = max(0, depth - 1)
+        out.append(t)
+        pos = tag.end()
+    if not linked:
+        return body, 0
+    return "".join(out), linked
+
+
 def plain_text(fragment):
     text = re.sub(r"<figcaption>.*?</figcaption>", " ", fragment, flags=re.S)
     text = html.unescape(re.sub(r"<[^>]+>", " ", text))
@@ -251,6 +309,69 @@ article .embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0;
 .tags span{font-size:13px;padding:3px 10px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);color:var(--text2)}
 """
 
+FOOTNOTE_STYLE = """article{position:relative}
+article sup.fn-ref a{text-decoration:none;font-size:.75em;font-weight:600;padding:0 2px;border-radius:3px}
+article sup.fn-ref a:hover,article sup.fn-ref a[aria-expanded="true"]{background:var(--bg2)}
+article .fn-note{font-size:15px;line-height:1.55;color:var(--text2);scroll-margin-top:16px}
+article .fn-note .fn-num{font-weight:600;color:var(--text);margin-right:2px}
+article .fn-note:target{background:var(--bg2);border-radius:4px}
+.fn-pop{position:absolute;z-index:10;max-width:min(360px,100%);background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:12px 34px 12px 14px;font-size:15px;line-height:1.5}
+.fn-pop a{color:var(--accent);overflow-wrap:anywhere}
+.fn-pop .fn-num{font-weight:600;margin-right:4px}
+.fn-pop button{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--text3);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
+.fn-pop button:hover{color:var(--text)}
+"""
+
+FOOTNOTE_SCRIPT = """<script>
+(function(){
+  var article = document.querySelector("article");
+  if (!article) return;
+  var box = null, owner = null;
+  function close(){
+    if (box) { box.remove(); box = null; }
+    if (owner) { owner.setAttribute("aria-expanded", "false"); owner = null; }
+  }
+  function open(link){
+    var note = document.getElementById("fn-" + link.dataset.fn);
+    if (!note) return false;
+    close();
+    box = document.createElement("div");
+    box.className = "fn-pop";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Note " + link.dataset.fn);
+    for (var i = 0; i < note.childNodes.length; i++) box.appendChild(note.childNodes[i].cloneNode(true));
+    var x = document.createElement("button");
+    x.type = "button";
+    x.setAttribute("aria-label", "Close note");
+    x.textContent = "\\u00d7";
+    x.addEventListener("click", function(){ var l = owner; close(); if (l) l.focus(); });
+    box.appendChild(x);
+    article.appendChild(box);
+    var a = article.getBoundingClientRect(), r = link.getBoundingClientRect();
+    var left = Math.max(0, Math.min(r.left - a.left - 12, article.clientWidth - box.offsetWidth));
+    box.style.left = left + "px";
+    box.style.top = (r.bottom - a.top + 6) + "px";
+    owner = link;
+    link.setAttribute("aria-expanded", "true");
+    return true;
+  }
+  article.addEventListener("click", function(e){
+    var link = e.target.closest("sup.fn-ref a");
+    if (link) {
+      if (owner === link) { close(); e.preventDefault(); return; }
+      if (open(link)) e.preventDefault();
+      return;
+    }
+    if (box && !box.contains(e.target)) close();
+  });
+  document.addEventListener("click", function(e){ if (box && !article.contains(e.target)) close(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && box) { var l = owner; close(); if (l) l.focus(); }
+  });
+  window.addEventListener("resize", close);
+})();
+</script>"""
+
 LIST_STYLE = """.lede{color:var(--text2);margin-top:8px}
 .lede a{color:var(--accent)}
 .posts{list-style:none;margin-top:28px}
@@ -302,6 +423,7 @@ def post_page(p):
     for remote, local in p.get("images", {}).items():
         if local:
             body = body.replace(f'src="{e(remote)}"', f'src="{e(local)}"')
+    body, footnotes = add_footnotes(body)
     urls = p.get("image_urls", [])
     first = urls[0] if urls else None
     local = p.get("images", {}).get(first) if first else None
@@ -309,16 +431,17 @@ def post_page(p):
     url = f"{SITE}/blog/{p['slug']}/"
     tags = "".join(f"<span>{e(t.replace('-', ' '))}</span>" for t in p.get("tags", []))
     parts = [
-        head(f"{p['title']} — Ben Kelly", p["summary"], url, ARTICLE_STYLE, image=image,
+        head(f"{p['title']} — Ben Kelly", p["summary"], url,
+             ARTICLE_STYLE + (FOOTNOTE_STYLE if footnotes else ""), image=image,
              canonical=p["medium_url"], kind="article"),
         "<body>", "<main>",
         '<nav class="crumbs"><a href="/">bkkelly.com</a> / <a href="/blog/">Blog</a></nav>',
         f"<h1>{e(p['title'])}</h1>",
-        f'<p class="meta">{e(p.get("author") or "Ben Kelly")} · {show_date(p["published"])} · {reading_time(body)}</p>',
+        f'<p class="meta">{e(p.get("author") or "Ben Kelly")} · {show_date(p["published"])} · {reading_time(p["html"])}</p>',
         f"<article>\n{body}\n</article>",
         f'<div class="tags">{tags}</div>' if tags else "",
         f'<footer>Originally published on <a href="{e(p["medium_url"])}">Medium</a>. <a href="/blog/">All posts</a></footer>',
-        "</main>", "</body>", "</html>", ""]
+        "</main>", FOOTNOTE_SCRIPT if footnotes else "", "</body>", "</html>", ""]
     return "\n".join(x for x in parts if x != "")
 
 
