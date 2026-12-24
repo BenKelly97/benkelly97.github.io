@@ -1,9 +1,9 @@
 {
  "event": "KXPRESNOMD-28",
  "url": "https://kalshi.com/markets/kxpresnomd",
- "updated": "2026-12-24T16:25:19Z",
+ "updated": "2026-12-24T21:29:42Z",
  "prices": {
-  "Jon Ossoff": 0.235,
+  "Jon Ossoff": 0.245,
   "Gavin Newsom": 0.125,
   "Pete Buttigieg": 0.0755,
   "Kamala Harris": 0.0595,
@@ -26,9 +26,9 @@
   "Ruben Gallego": 0.0065,
   "Gretchen Whitmer": 0.0055,
   "Jon Stewart": 0.0045,
-  "Andrew Yang": 0.0035,
   "Chris Murphy": 0.0035,
   "Sara Nelson": 0.0035,
+  "Andrew Yang": 0.0025,
   "Barack Obama": 0.0025,
   "Bernie Sanders": 0.0025,
   "Hunter Biden": 0.0025,
