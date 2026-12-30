@@ -1,20 +1,20 @@
 {
  "event": "KXPRESNOMD-28",
  "url": "https://kalshi.com/markets/kxpresnomd",
- "updated": "2026-12-30T16:57:15Z",
+ "updated": "2026-12-30T22:45:02Z",
  "prices": {
   "Jon Ossoff": 0.245,
   "Gavin Newsom": 0.115,
-  "Pete Buttigieg": 0.0755,
+  "Pete Buttigieg": 0.0745,
   "Kamala Harris": 0.0595,
   "Josh Shapiro": 0.0535,
   "Abdul El-Sayed": 0.0495,
   "J.B. Pritzker": 0.0445,
   "Raphael Warnock": 0.0435,
-  "Mark Kelly": 0.041,
-  "Andy Beshear": 0.0405,
+  "Mark Kelly": 0.0425,
+  "Andy Beshear": 0.0415,
   "Elissa Slotkin": 0.031,
-  "Wes Moore": 0.0305,
+  "Wes Moore": 0.0295,
   "Ro Khanna": 0.0265,
   "Rahm Emanuel": 0.0225,
   "James Talarico": 0.0105,
@@ -51,7 +51,6 @@
   "Shawn Fain": 0.0015,
   "Sherrod Brown": 0.0015,
   "Stacey Abrams": 0.0015,
-  "Zohran Mamdani": 0.0015,
   "Aaron Ford": 0.001,
   "Abigail Spanberger": 0.001,
   "Adam Hamilton": 0.001,
@@ -90,6 +89,7 @@
   "Phil Murphy": 0.001,
   "Rashida Tlaib": 0.001,
   "Rob Sand": 0.001,
-  "Tim Walz": 0.001
+  "Tim Walz": 0.001,
+  "Zohran Mamdani": 0.001
  }
 }
