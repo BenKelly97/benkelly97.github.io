@@ -29,7 +29,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
-.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: calc(20px + env(safe-area-inset-top, 0px)) calc(64px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 28px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: calc(20px + env(safe-area-inset-top, 0px)) calc(64px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .01em; line-height: .95; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 900; }
 h2 { font-size: 1.6rem; font-weight: 800; }
@@ -169,6 +169,33 @@ table.board { border-collapse: collapse; width: 100%; min-width: 680px; table-la
 .board thead th .hodds { display: block; font-family: var(--mono); font-size: .75rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
 td.now { background: color-mix(in srgb, var(--clock) 22%, transparent); }
 
+.standings { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.srow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.srow:last-child { border-bottom: 0; }
+.srow .rank { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
+.srow .who { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.srow .from { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); }
+.srow .total { font-family: var(--display); font-weight: 900; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.srow.lead { background: color-mix(in srgb, var(--clock) 16%, transparent); }
+.scorelog { margin-top: 18px; }
+.scorelog h3, .addpts h3 { margin: 0 0 8px; font-size: .78rem; font-family: var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.logrow { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .92rem; align-items: baseline; }
+.logrow .when { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+.logrow .sub { display: block; font-size: .82rem; color: var(--muted); }
+.logrow .pts { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.logrow .pts button { font-family: var(--body); font-size: .75rem; padding: 2px 8px; margin-left: 8px; }
+.neg { color: var(--danger); }
+.addpts { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; display: grid; gap: 10px; }
+.addpts h3 { margin: 0; }
+.addpts .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.addpts label.f { display: grid; gap: 4px; font-size: .82rem; color: var(--muted); min-width: 0; }
+.addpts input[type=date] { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-width: 0; }
+.addpts select, .addpts input { width: 100%; }
+.addpts .who { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 12px; border: 0; margin: 0; padding: 0; font-size: .9rem; }
+.addpts .who legend { font-size: .82rem; color: var(--muted); padding: 0 0 4px; }
+.addpts .who input { width: auto; }
+.slot .s { font-family: var(--mono); font-size: .72rem; font-weight: 600; margin-top: 2px; }
+
 .rules { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .rulebox { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .rulebox h3 { margin: 0; font-size: .78rem; font-family: var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
@@ -207,6 +234,25 @@ details.commish > summary { cursor: pointer; padding: 14px 18px; font-family: va
 
   <div id="notice" class="notice" hidden></div>
   <section id="ticker" class="ticker" aria-live="polite"></section>
+  <section id="scoreSection" hidden>
+    <div class="section-head"><h2>Standings</h2><span id="scoreMeta" class="tools"></span></div>
+    <form id="addPts" class="addpts" hidden>
+      <h3>Add points · commissioner only</h3>
+      <div class="fields">
+        <label class="f">What happened<select id="evType"></select></label>
+        <label class="f" id="evCandBox">Candidate<select id="evCand"></select></label>
+        <label class="f" id="evNameBox" hidden>Name<input type="text" id="evName" maxlength="60" autocomplete="off"></label>
+        <label class="f" id="evSlotBox" hidden>Which contest<select id="evSlot"></select></label>
+        <label class="f" id="evEndBox" hidden>Endorsed by<select id="evEndorser"></select></label>
+        <label class="f">Date<input type="date" id="evDate"></label>
+        <label class="f">Note (optional)<input type="text" id="evNote" maxlength="120" autocomplete="off"></label>
+      </div>
+      <fieldset class="who" id="evWho" hidden></fieldset>
+      <div class="btnrow"><button type="submit" class="primary" id="evAdd">Add</button><span id="evPreview" class="mono" style="font-size:.85rem"></span></div>
+    </form>
+    <div id="standings" class="standings"></div>
+    <div id="scoreLog" class="scorelog"></div>
+  </section>
   <section>
     <div class="section-head"><h2>Draft order</h2><span id="seatHint" class="tools"></span></div>
     <div id="seats" class="seats"></div>
@@ -268,7 +314,7 @@ details.commish > summary { cursor: pointer; padding: 14px 18px; font-family: va
       </div>
       <div class="rulebox">
         <h3>Major endorsements · +2 each</h3>
-        <p class="muted" style="margin:0;font-size:.92rem">A candidate earns 2 points for each endorsement from someone on the list below. The group sets the list unanimously before the draft, and it can include people or organizations. There's no cap.</p>
+        <p class="muted" style="margin:0;font-size:.92rem">A candidate earns 2 points for each endorsement from someone on the list below. The group agreed on the list unanimously, and it can't change. There's no cap.</p>
         <ul id="endorserList"></ul>
         <ul>
           <li>An endorser who is also a candidate counts. For example, a candidate who drops out and endorses a rival.</li>
@@ -315,7 +361,7 @@ details.commish > summary { cursor: pointer; padding: 14px 18px; font-family: va
         <textarea id="endorsersInput" placeholder="Bernie Sanders"></textarea>
         <label class="hint" for="cutoffInput">Endorsement cutoff</label>
         <input type="text" id="cutoffInput" placeholder="For example: March 7, 2028">
-        <p class="hint" id="scoringLock">Both lock when the draft starts.</p>
+        <p class="hint" id="scoringLock"></p>
       </div>
       <div class="group">
         <h3>Run the draft</h3>
@@ -370,6 +416,8 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const N = 5;
 const DEFAULT_DRAFTERS = [1, 2, 3, 4, 5].map(i => ({ id: "d" + i, name: "Drafter " + i }));
+// The group's Major Endorsers, agreed Dec 31, 2026. A list saved in the database replaces this one.
+const MAJOR_ENDORSERS = ["AOC", "Barack Obama", "Jim Clyburn", "Zohran Mamdani", "Bernie Sanders"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -393,7 +441,7 @@ function cfg() {
     drafters: Array.isArray(config?.drafters) && config.drafters.length === N ? config.drafters : DEFAULT_DRAFTERS,
     rounds: config?.rounds || 0,
     status: config?.status || "setup",
-    endorsers: Array.isArray(config?.endorsers) ? config.endorsers : [],
+    endorsers: Array.isArray(config?.endorsers) && config.endorsers.length ? config.endorsers : MAJOR_ENDORSERS,
     endorseCutoff: config?.endorseCutoff || "",
   };
 }
@@ -480,7 +528,7 @@ function swap(el, html) {
 }
 
 function render() {
-  renderTicker(); renderSeats(); renderWall(); renderBoard(); renderRules(); renderCommish();
+  renderTicker(); renderSeats(); renderWall(); renderBoard(); renderScores(); renderRules(); renderCommish();
   const i = currentIndex();
   const mine = phase() === "live" && cfg().drafters[posForPick(i)]?.id === mySeat();
   document.title = (mine ? "● Your pick · " : "") + "2028 Dem Primary Draft";
@@ -575,6 +623,7 @@ function renderWall() {
 function renderBoard() {
   const c = cfg(), R = rounds(), t = totalPicks(), i = currentIndex(), ph = phase();
   $("#boardMeta").textContent = ready ? `${picks.size} of ${t} picks` : "";
+  const events = scored();
   const headOdds = d => { if (!odds) return ""; const o = drafterOdds(d.id); return o.count ? `<span class="hodds">Kalshi ${pct(o.sum)}<button type="button" class="ochip" data-act="teamchart" data-id="${d.id}" aria-label="${esc(d.name)}'s team odds over time">Chart</button></span>` : ""; };
   let h = `<thead><tr><th class="rd">Round</th>${c.drafters.map(d => `<th>${esc(d.name)}${headOdds(d)}</th>`).join("")}</tr></thead><tbody>`;
   for (let r = 0; r < R; r++) {
@@ -585,13 +634,172 @@ function renderBoard() {
       const p = picks.get(n), cand = p && candById(p.cand);
       const po = p && odds ? oddsFor(cand?.name || p.writeIn || "") : null;
       const oddsTxt = p && odds ? `<div class="o">${po ? "Kalshi " + pct(po.p) : "Not on Kalshi"}</div>` : "";
+      const pp = p ? candPoints(events, p.cand) : 0, hasPts = p && events.some(e => e.cand === p.cand);
+      const ptsTxt = hasPts ? `<div class="s ${pp < 0 ? "neg" : ""}">${signed(pp)} pt${Math.abs(pp) === 1 ? "" : "s"}</div>` : "";
       const now = ready && (ph === "live" || ph === "paused") && n === i;
       h += `<td class="${now ? "now" : ""}"><div class="slot">${p ? (cand?.img ? `<img src="${esc(cand.img)}" alt="">` : `<span class="ph"></span>`) : ""}
-        <div><div class="n">#${n + 1}</div><div class="c">${p ? esc(cand?.name || "Unknown candidate") : now ? "On the clock" : ""}</div>${oddsTxt}</div></div></td>`;
+        <div><div class="n">#${n + 1}</div><div class="c">${p ? esc(cand?.name || "Unknown candidate") : now ? "On the clock" : ""}</div>${ptsTxt}${oddsTxt}</div></div></td>`;
     }
     h += `</tr>`;
   }
   $("#board").innerHTML = h + `</tbody>`;
+}
+
+// ---------- scoring ----------
+// config/events holds one record per scoring event: {type, cand | name, date, at, slot?, endorser?, note?}.
+// Only the commissioner can write there. Points are always worked out from the log, never stored.
+const SCORING = {
+  first: { label: "First to formally announce", pts: 1, once: true },
+  debate: { label: "Appeared at a DNC-sanctioned debate", pts: 1, many: true },
+  endorse: { label: "Major endorsement", pts: 2 },
+  contest: { label: "Won an early contest", pts: 0 },
+  nominee: { label: "Won the nomination", pts: 10, once: true },
+  vp: { label: "Named the VP pick", pts: 5, once: true },
+  explore: { label: "Exploratory committee, never ran", pts: -3, perCand: true },
+  scandal: { label: "Sex scandal", pts: -3 },
+  photo: { label: "Racially insensitive picture", pts: -10 },
+  gop: { label: "Endorsed the Republican nominee", pts: -100, perCand: true },
+};
+const CONTESTS = [["South Carolina", 4], ["Nevada", 3], ["New Hampshire", 2], ["New Mexico", 1], ["Michigan", 1], ["Virginia", 1]];
+const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+const signed = n => n > 0 ? "+" + n : n < 0 ? "−" + Math.abs(n) : "0";
+const whoKey = e => e.cand || "name:" + normName(e.name);
+
+// Adds pts, drafter and superseded to each event, oldest first. An endorser's latest endorsement is the one that counts.
+function scoreEvents(raw, pickMap) {
+  const owner = new Map([...pickMap.values()].map(p => [p.cand, p.drafter]));
+  const list = Object.entries(raw || {}).map(([id, e]) => ({ id, ...e })).filter(e => SCORING[e.type])
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.at || 0) - (b.at || 0));
+  const latest = new Map();
+  for (const e of list) if (e.type === "endorse") latest.set(e.endorser, e.id);
+  return list.map(e => {
+    const superseded = e.type === "endorse" && latest.get(e.endorser) !== e.id;
+    const pts = superseded ? 0 : e.type === "contest" ? CONTESTS[e.slot]?.[1] || 0 : SCORING[e.type].pts;
+    return { ...e, pts, superseded, drafter: owner.get(e.cand) || null };
+  });
+}
+const scored = () => scoreEvents(config?.events, picks);
+const candPoints = (events, id) => events.reduce((s, e) => s + (e.cand === id ? e.pts : 0), 0);
+const evCandName = e => e.cand ? candById(e.cand)?.name || e.name || "Unknown candidate" : e.name || "Someone";
+function evLabel(e) {
+  if (e.type === "contest") return `Won the ${ORDINALS[e.slot]} contest (${CONTESTS[e.slot]?.[0]})`;
+  if (e.type === "endorse") return `Endorsed by ${e.endorser}${e.superseded ? ", who later switched" : ""}`;
+  return SCORING[e.type].label;
+}
+
+function renderScores() {
+  const sec = $("#scoreSection");
+  sec.hidden = !ready || !picks.size;
+  if (sec.hidden) return;
+  const events = scored();
+  const teams = cfg().drafters.map(d => {
+    const by = new Map();
+    for (const e of events) if (e.drafter === d.id && e.pts) by.set(e.cand, (by.get(e.cand) || 0) + e.pts);
+    return { d, by, total: [...by.values()].reduce((a, b) => a + b, 0) };
+  }).sort((a, b) => b.total - a.total);
+  $("#standings").innerHTML = teams.map(t => {
+    const rank = 1 + teams.filter(o => o.total > t.total).length, tied = teams.filter(o => o.total === t.total).length > 1;
+    const from = [...t.by].sort((a, b) => b[1] - a[1]).map(([c, n]) => `${esc(candById(c)?.name || "Unknown")} ${signed(n)}`).join(" · ");
+    return `<div class="srow ${rank === 1 && !tied ? "lead" : ""}"><div class="rank">${tied ? "T" : ""}${rank}</div>
+      <div class="who">${esc(t.d.name)}<span class="from">${from || "No points yet"}</span></div>
+      <div class="total ${t.total < 0 ? "neg" : ""}">${t.total < 0 ? signed(t.total) : t.total}</div></div>`;
+  }).join("");
+  $("#scoreMeta").textContent = events.length ? `${events.length} scoring event${events.length > 1 ? "s" : ""}` : "First points up for grabs: the first candidate to formally announce, +1.";
+  $("#scoreLog").innerHTML = events.length ? `<h3>Scoring log</h3>` + [...events].reverse().map(e => {
+    const armedRm = armed === "ev-" + e.id;
+    const day = new Date(e.date + "T00:00:00Z");
+    return `<div class="logrow"><span class="when">${isNaN(day) ? "" : esc(fmtDay(day.getTime()))}</span>
+      <span><b>${esc(evCandName(e))}</b> ${e.drafter ? `for ${esc(drafterName(e.drafter))}` : "(undrafted, points go to no one)"}<span class="sub">${esc(evLabel(e))}${e.note ? ` · ${esc(e.note)}` : ""}</span></span>
+      <span class="pts ${e.pts < 0 ? "neg" : ""}">${signed(e.pts)}${isAdmin() ? `<button type="button" class="${armedRm ? "armed" : ""}" data-act="rmEvent" data-id="${esc(e.id)}">${armedRm ? "Confirm" : "Remove"}</button>` : ""}</span></div>`;
+  }).join("") : "";
+  renderAddPoints();
+}
+
+// Refill a select only when its options change, keeping what the commissioner already chose.
+function fillSelect(sel, html) {
+  if (sel.dataset.html === html) return;
+  const v = sel.value;
+  sel.innerHTML = html; sel.dataset.html = html;
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+}
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function renderAddPoints() {
+  const form = $("#addPts");
+  form.hidden = !isAdmin();
+  if (form.hidden) return;
+  const taken = draftedBy(), all = allCands();
+  const opt = c => `<option value="${esc(c.id)}">${esc(c.name)}${taken.has(c.id) ? ` (${esc(drafterName(taken.get(c.id).drafter))})` : ""}</option>`;
+  const drafted = all.filter(c => taken.has(c.id)), rest = all.filter(c => !taken.has(c.id));
+  fillSelect($("#evType"), Object.entries(SCORING).map(([k, v]) => `<option value="${k}">${esc(v.label)} (${k === "contest" ? "+4 to +1" : signed(v.pts)})</option>`).join(""));
+  fillSelect($("#evCand"), `<option value="">Choose…</option><optgroup label="Drafted">${drafted.map(opt).join("")}</optgroup><optgroup label="Undrafted">${rest.map(opt).join("")}<option value="other">Someone not listed…</option></optgroup>`);
+  fillSelect($("#evSlot"), CONTESTS.map(([st, p], i) => `<option value="${i}">${ORDINALS[i]}: ${st} (+${p})</option>`).join(""));
+  fillSelect($("#evEndorser"), cfg().endorsers.map(n => `<option>${esc(n)}</option>`).join(""));
+  const who = $("#evWho"), whoHtml = `<legend>Who was on stage? Check every drafted candidate who appeared.</legend>` + drafted.map(c => `<label><input type="checkbox" value="${esc(c.id)}"> ${esc(c.name)}</label>`).join("");
+  if (who.dataset.html !== whoHtml) { who.innerHTML = whoHtml; who.dataset.html = whoHtml; }
+  if (!$("#evDate").value) $("#evDate").value = today();
+  syncAddPoints();
+}
+function syncAddPoints() {
+  const type = $("#evType").value, many = !!SCORING[type]?.many;
+  $("#evCandBox").hidden = many;
+  $("#evWho").hidden = !many;
+  $("#evNameBox").hidden = many || $("#evCand").value !== "other";
+  $("#evSlotBox").hidden = type !== "contest";
+  $("#evEndBox").hidden = type !== "endorse";
+  const pts = type === "contest" ? CONTESTS[$("#evSlot").value]?.[1] : SCORING[type]?.pts;
+  const ids = many ? [...document.querySelectorAll("#evWho input:checked")].map(i => i.value) : [$("#evCand").value].filter(Boolean);
+  const p = draftedBy().get(ids[0]);
+  $("#evPreview").textContent = many ? (ids.length ? `${signed(pts)} for each of ${ids.length} candidate${ids.length > 1 ? "s" : ""}` : "")
+    : !ids.length ? "" : p ? `${signed(pts)} for ${drafterName(p.drafter)}` : "Undrafted: goes in the log, points go to no one";
+}
+// Returns a reason the event can't be added, or "" when it's fine.
+function eventProblem(e, events) {
+  const same = events.filter(x => x.type === e.type), dupe = same.find(x => whoKey(x) === whoKey(e));
+  const rule = SCORING[e.type];
+  if (rule.once && same.length) return `Already recorded for ${evCandName(same[0])}. Remove that entry first to change it.`;
+  if (rule.perCand && dupe) return `Already recorded for ${evCandName(e)}.`;
+  if (e.type === "contest" && same.some(x => whoKey(x) === whoKey(e) && x.slot === e.slot)) return `${evCandName(e)} already has that contest.`;
+  if (e.type === "endorse" && events.some(x => x.type === "endorse" && x.endorser === e.endorser && !x.superseded && whoKey(x) === whoKey(e))) return `${e.endorser}'s endorsement of ${evCandName(e)} is already recorded.`;
+  if (e.type === "debate" && same.some(x => whoKey(x) === whoKey(e) && x.date === e.date)) return `${evCandName(e)} already has a debate on that date.`;
+  return "";
+}
+async function addEvents() {
+  const type = $("#evType").value, rule = SCORING[type], date = $("#evDate").value, note = $("#evNote").value.trim();
+  if (!date) { toast("Choose the date it happened."); return; }
+  let who;
+  if (rule.many) {
+    who = [...document.querySelectorAll("#evWho input:checked")].map(i => ({ cand: i.value }));
+    if (!who.length) { toast("Check at least one candidate."); return; }
+  } else if ($("#evCand").value === "other") {
+    const name = $("#evName").value.trim().replace(/\s+/g, " ");
+    if (!name) { toast("Type the candidate's name."); return; }
+    const match = allCands().find(c => normName(c.name) === normName(name));
+    who = [match ? { cand: match.id } : { name }];
+  } else {
+    if (!$("#evCand").value) { toast("Choose a candidate."); return; }
+    who = [{ cand: $("#evCand").value }];
+  }
+  const existing = scored(), patch = {};
+  for (const w of who) {
+    const e = { type, date, at: Date.now(), ...w };
+    if (type === "contest") e.slot = Number($("#evSlot").value);
+    if (type === "endorse") e.endorser = $("#evEndorser").value;
+    if (note) e.note = note;
+    const problem = eventProblem(e, existing);
+    if (problem) { toast(problem); return; }
+    patch[push(R("config/events")).key] = e;
+  }
+  const btn = $("#evAdd");
+  btn.disabled = true;
+  try {
+    await update(R("config/events"), patch);
+    $("#evNote").value = $("#evName").value = $("#evCand").value = "";
+    $("#evDate").value = today();
+    document.querySelectorAll("#evWho input:checked").forEach(i => { i.checked = false; });
+    syncAddPoints();
+    toast("Added to the scoring log.");
+  } catch (err) { fail(err); }
+  finally { btn.disabled = false; }
 }
 
 function renderRules() {
@@ -618,8 +826,8 @@ function renderCommish() {
   const eIn = $("#endorsersInput"), cIn = $("#cutoffInput");
   if (document.activeElement !== eIn) eIn.value = c.endorsers.join("\n");
   if (document.activeElement !== cIn) cIn.value = c.endorseCutoff;
-  eIn.disabled = cIn.disabled = locked;
-  $("#scoringLock").textContent = locked ? "Locked because the draft has started." : "Both lock when the draft starts.";
+  eIn.disabled = locked;
+  $("#scoringLock").textContent = locked ? "The endorser list is locked because the draft has started. You can still set the cutoff." : "The endorser list locks when the draft starts.";
   const maxR = Math.max(1, Math.ceil(candidates.length / N));
   const sel = $("#rounds");
   if (document.activeElement !== sel) {
@@ -656,7 +864,8 @@ function renderNotice() {
 
 // ---------- writes ----------
 const R = path => ref(db, path);
-function saveConfig(patch) { return set(R("config"), { ...cfg(), ...patch }).catch(fail); }
+// Merge, never replace: config/events (the scoring log) lives beside these settings.
+function saveConfig(patch) { return update(R("config"), patch).catch(fail); }
 function fail(e) {
   console.error(e);
   toast(String(e?.code || e?.message).includes("PERMISSION_DENIED") ? "That isn't allowed right now. It may not be your turn, or the seat is taken." : "That didn't save. Check your connection and try again.");
@@ -998,6 +1207,9 @@ document.addEventListener("click", async e => {
       }
       break;
     }
+    case "rmEvent":
+      if (arm("ev-" + id)) set(R("config/events/" + id), null).then(() => toast("Removed from the scoring log.")).catch(fail);
+      break;
     case "claim": chooseSeat(id); break;
     case "switch": chooseSeat(null); break;
     case "becomeAdmin":
@@ -1066,6 +1278,8 @@ document.addEventListener("change", async e => {
     await saveConfig({ rounds: Number(t.value) || 0 });
   } else if (t.id === "hideDrafted") renderWall();
 });
+$("#addPts").addEventListener("submit", e => { e.preventDefault(); if (db && isAdmin()) addEvents(); });
+$("#addPts").addEventListener("change", syncAddPoints);
 $("#search").addEventListener("input", renderWall);
 $("#writeInName").addEventListener("input", () => { if (armed === "wi") { armed = null; renderWall(); } });
 $("#writeInName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#writeInBtn").click(); } });
